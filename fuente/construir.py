@@ -139,7 +139,20 @@ def casa():
     orden=["gruesa","terminacion","tradicional","seco","instalaciones","hierro","techo"]
     return '<svg class="casa" viewBox="95 5 720 780" aria-hidden="true">'+"".join(f'<g data-r="{k}">{g[k]}</g>' for k in orden)+"</svg>"
 
-SVG={"parrilla":parrilla,"anillos":anillos,"casa":casa,"seca":lambda:mosca("seca"),"ninfa":lambda:mosca("ninfa"),"streamer":lambda:mosca("streamer")}
+def neon():
+    """Viga negra con el tubo de neón enroscado."""
+    R=random.Random(8);d=[];x=-30
+    while x<1480:
+        a=R.uniform(-8,8);w=R.uniform(48,66)
+        d.append(f"M{f(x)} {f(30+a)}C{f(x+4)} {f(2+a)} {f(x+w*.7)} {f(-2+a)} {f(x+w)} {f(26+a)}C{f(x+w+20)} {f(48)} {f(x+w-6)} {f(84)} {f(x+w+26)} {f(98-a)}"); x+=R.uniform(92,128)
+    p=" ".join(d)
+    return f'<svg class="viga" viewBox="0 -18 1440 136" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#0c0a09" d="M0 24H1440V92H0Z"/><path fill="#2b2420" d="M0 24H1440V30H0Z"/><g class="prende" fill="none" stroke-linecap="round" stroke="#ffe94a"><path stroke-width="26" opacity=".13" d="{p}"/><path stroke-width="9" d="{p}"/><path stroke-width="3" stroke="#fffbd6" d="{p}"/></g></svg>'
+def lugares():
+    """Puestos de la barra vistos desde arriba: individual negro, plato, cubiertos, copa y banqueta."""
+    s='<svg viewBox="0 0 160 330" aria-hidden="true"><path fill="#0c0a09" d="M12 66H148V194H12Z"/><circle cx="83" cy="135" r="49" fill="#0003"/><circle cx="80" cy="130" r="48" fill="#f3e2b8"/><circle cx="80" cy="130" r="33" fill="#e2cb94"/><circle cx="80" cy="130" r="30" fill="#f7ebcd"/><path stroke="#cfd6d8" stroke-width="4" stroke-linecap="round" fill="none" d="M22 96V168M18 82V96M22 82V96M26 82V96M18 96H26M138 82V168"/><path fill="#cfd6d8" d="M136 82C146 92 146 112 138 122Z"/><circle cx="126" cy="34" r="20" fill="#fff" opacity=".28"/><circle class="vino" cx="126" cy="34" r="14"/><circle cx="126" cy="34" r="20" fill="none" stroke="#fff" stroke-width="2.5" opacity=".8"/><circle class="asiento" cx="80" cy="278" r="42"/><circle class="borde" cx="80" cy="278" r="42"/></svg>'
+    return "".join(f'<label><input type="checkbox" id="b{i}" aria-label="Banqueta {i}"{" checked" if i in(2,3) else ""}>{s}</label>' for i in range(1,9))
+
+SVG={"neon":neon,"lugares":lugares,"parrilla":parrilla,"anillos":anillos,"casa":casa,"seca":lambda:mosca("seca"),"ninfa":lambda:mosca("ninfa"),"streamer":lambda:mosca("streamer")}
 CAJA={"adams":("seca",dict(cuerpo=["#7f858a","#9aa0a4","#5f656a"],ala=["#d8d5cc","#8d8a84","#4d4a46"],collar=["#8a4a22","#55595c","#b9b6ae"])),
 "caddis":("seca",dict(cuerpo=["#6d7a3c","#8a964f","#4f5a2a"],ala=["#cdb792","#a88f68","#8a734f"],collar=["#b39a73","#8f7750","#d1bd98"])),
 "stimulator":("seca",dict(cuerpo=["#e08a24","#f0a53c","#c06c12"],ala=["#e6cf9d","#c9ab71","#a88a52"],collar=["#8a3f16","#b55a22","#5f2a0e"])),
@@ -151,7 +164,7 @@ CAJA={"adams":("seca",dict(cuerpo=["#7f858a","#9aa0a4","#5f656a"],ala=["#d8d5cc"
 "matuka":("streamer",dict(cuerpo=["#a08a2c","#bfa63c","#7c6a1c"],ala=["#4f5a22","#6d7a30","#8a8f3e","#39421a"],barba=["#8a4a22","#5f2f14"]))}
 for _k,(_t,_p) in CAJA.items(): SVG[_k]=lambda t=_t,p=_p: mosca(t,p,.35)
 # Destino del QR de cada carta. Cuando el local tenga su carta online, cambiar acá la dirección y volver a construir.
-QR={"dublin-south-pub":"https://maps.app.goo.gl/C7Lu5UdDLFpK7p936","ku-de-los-andes":"https://maps.app.goo.gl/n3RRNDYQ2mWcVqhJ9","parrilla-piscis":"https://maps.app.goo.gl/Q7Nyx86nf5bHASFA8"}
+QR={"amado-bistro":"https://maps.app.goo.gl/K31Q3iGvRGu77Htv6","dublin-south-pub":"https://maps.app.goo.gl/C7Lu5UdDLFpK7p936","ku-de-los-andes":"https://maps.app.goo.gl/n3RRNDYQ2mWcVqhJ9","parrilla-piscis":"https://maps.app.goo.gl/Q7Nyx86nf5bHASFA8"}
 def qr(url):
     m=[list(x) for x in segno.make(url,error="m").matrix]; n=len(m)+8
     d="".join(f"M{x+4} {y+4}h1v1h-1z" for y,l in enumerate(m) for x,v in enumerate(l) if v)
