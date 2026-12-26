@@ -1,5 +1,6 @@
 """Arma los sitios: reemplaza {{svg:...}} y {{fuentes:...}} en fuente/*.html y escribe <sitio>/index.html.
 Uso: python3 fuente/construir.py <carpeta node_modules/@fontsource>"""
+import segno  # pip install segno
 import base64, math, pathlib, random, re, sys
 AQUI = pathlib.Path(__file__).parent
 FUENTES = pathlib.Path(sys.argv[1])
@@ -18,22 +19,31 @@ def fuente(spec):
 E = dict(g=(23.286,3.28),k=(23.449,1.26),l=(23.701,1.78),i=(23.666,5.63),t=(23.466,6.38),b=(23.338,5.38),
  w=(23.988,6.86),d=(24.811,7.59),e=(25.049,7.89),z=(25.229,7.58),m=(25.503,6.14),n=(25.690,5.49),x=(25.893,3.19),
  a=(26.034,2.76),o=(25.757,9.16),h=(25.525,15.35),r=(25.437,19.17),f=(25.229,24.58),u=(25.324,27.26),v=(25.194,30.09))
-def piscis():
-    R = random.Random(7)
-    P = {k: (90+(ra-23.286)*15*17.5, 70+dec*17) for k, (ra, dec) in E.items()}
-    s = ['<svg class="cielo" viewBox="0 0 900 640" role="img" aria-label="La constelación de Piscis como se ve desde el sur: dos peces unidos por un cordón">']
-    s.append('<g fill="currentColor">' + "".join(f'<circle cx="{f(R.uniform(0,900))}" cy="{f(R.uniform(0,640))}" r="{f(R.uniform(.5,1.5))}" opacity="{f(R.uniform(.2,.7))}"/>' for _ in range(170)) + '</g>')
-    pez = "M0 0C38-46 118-52 172-6C190-22 206-32 226-36C214-12 214 12 226 36C206 32 190 22 172 6C118 52 38 46 0 0Z"
-    s.append(f'<g class="pez agua" transform="translate(290 178) rotate(188) scale(1.12)"><path d="{pez}"/></g>')
-    s.append(f'<g class="pez fuego" transform="translate(560 622) rotate(-70) scale(1.12)"><path d="{pez}"/></g>')
-    def lin(ks, c): return f'<polyline class="{c}" points="' + " ".join(f"{f(P[k][0])},{f(P[k][1])}" for k in ks) + '"/>'
-    s += [lin("gklitbg","hilo"), lin("iwdezmnxa","hilo"), lin("aohrfuvf","hilo brasa")]
-    for k,(x,y) in P.items():
-        c = "nudo" if k=="a" else "brasa" if k in "ohrfuv" else ""
-        s.append(f'<circle class="astro {c}" cx="{f(x)}" cy="{f(y)}" r="{9 if k=="a" else 5.5 if k in "hgw" else 4}"/>')
-    return "".join(s)+"</svg>"
+def parrilla():
+    """Ventana de madera que da al fuego: dos corderos en cruz, la parrilla y los dos peces tallados en el dintel."""
+    lad="".join(f'<rect x="{c*92-(46 if r%2 else 0)}" y="{96+r*34}" width="86" height="28" rx="2"/>' for r in range(9) for c in range(11))
+    cost="".join(f'<path d="M0 {y}C{s*22} {y-10} {s*44} {y-6} {s*60} {y+10}"/>' for y in range(-62,50,18) for s in(-1,1))
+    medio="M0-122C{a}14-152 {a}40-162 {a}66-170C{a}86-174 {a}90-150 {a}72-140C{a}58-130 {a}52-110 {a}56-80C{a}80-50 {a}86 0 {a}74 40C{a}66 66 {a}76 84 {a}94 100C{a}106 114 {a}92 130 {a}76 119C{a}52 104 {a}34 98 {a}20 112C{a}10 124 0 120 0 120Z"
+    izq,der=medio.replace("{a}","-"),medio.replace("{a}"," ")
+    cor=f'<path d="M0-215V250M-104-156H104M-108 108H108" stroke="#120504" stroke-width="9" stroke-linecap="round"/><path d="{izq}" fill="#c4642a"/><path d="{der}" fill="#8f3f1a"/><g fill="none" stroke="#5f230d" stroke-width="4" stroke-linecap="round">{cost}</g><path d="M-58-84C-82-50-86 0-74 38" fill="none" stroke="#f2a052" stroke-width="7" stroke-linecap="round"/><path d="M0-122V120" stroke="#5f230d" stroke-width="7"/><path d="M-70-164l-8 20M70-164l8 20M-88 98l-6 20M88 98l6 20" stroke="#f0dcae" stroke-width="4"/>'
+    pez='<path d="M-74 0C-50-26-4-30 38-6L66-24C62-8 62 8 66 24L38 6C-4 30-50 26-74 0Z"/><circle cx="-50" cy="-4" r="4" fill="#5b2a08"/><path d="M-30-14C-22-4-22 4-30 14" fill="none" stroke="#5b2a08" stroke-width="4"/>'
+    fl=lambda x,e,k:f'<g transform="translate({x} 520) scale({e})"><g class="vivo {k}"><path fill="#e2371c" d="M0 0C-78 0-96-60-70-112C-60-86-46-84-40-98C-52-150-16-190-6-236C22-196 20-168 42-146C50-160 50-172 48-188C92-138 98-10 0 0Z"/><path fill="#ff8a1f" d="M0 0C-52 0-62-44-44-78C-34-62-24-64-22-78C-26-112-6-134 2-162C20-132 22-112 34-96C40-104 42-112 42-120C66-78 60-6 0 0Z"/><path fill="#ffe07a" d="M0 0C-28 0-34-26-22-48C-12-40-6-56 0-84C14-60 30-50 30-28C30-8 18 0 0 0Z"/></g></g>'
+    carne="".join(f'<g transform="translate({x} {y})">{q}</g>' for x,y,q in[(662,434,'<path fill="#8a3a1c" d="M-42 4C-44-20-6-26 22-20C44-16 46 6 30 12C6 18-38 18-42 4Z"/><path fill="none" stroke="#f0c79a" stroke-width="5" d="M-36 0C-30-14 0-18 22-13"/>'),(752,438,'<path fill="none" stroke="#a8401d" stroke-width="20" stroke-linecap="round" d="M-24 0C-8-10 10-10 24 0"/><path fill="none" stroke="#de7a45" stroke-width="4" stroke-linecap="round" d="M-24-5C-8-15 10-15 22-7"/>'),(828,438,'<path fill="none" stroke="#3a0f10" stroke-width="20" stroke-linecap="round" d="M-22 0C-8-10 8-10 22 0"/><path fill="none" stroke="#8a3a3a" stroke-width="4" stroke-linecap="round" d="M-20-5C-8-14 8-14 19-7"/>')])
+    chis="".join(f'<circle cx="{x}" cy="{y}" r="{q}"/>' for x,y,q in[(214,300,4),(330,210,3),(352,320,5),(300,150,3),(392,250,3),(520,190,4),(560,300,3),(486,130,3)])
+    return f"""<svg class="ventana" viewBox="0 0 960 620" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Dibujo de la parrilla vista desde el salón: dos corderos en cruz junto al fuego">
+<defs><linearGradient id="hor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a100b"/><stop offset="1" stop-color="#a02c12"/></linearGradient><clipPath id="vid"><rect x="52" y="92" width="856" height="468"/></clipPath></defs>
+<path fill="#a75a17" d="M20 70H940V620H20Z"/><path fill="#c97622" d="M20 70H52V620H20Z"/><rect x="52" y="92" width="856" height="468" fill="url(#hor)"/>
+<g clip-path="url(#vid)"><g fill="#fff" opacity=".055">{lad}</g>
+<path fill="#ff7a1f" opacity=".2" d="M100 560C90 330 220 200 350 200S620 330 610 560Z"/>
+<g transform="translate(196 318) rotate(-5)">{cor}</g><g transform="translate(508 318) rotate(5)">{cor}</g>
+<path fill="#160605" d="M52 520H908V560H52Z"/><path stroke="#4a2110" stroke-width="22" stroke-linecap="round" d="M250 528L420 506M288 506L456 530"/>
+<g class="llama">{fl(352,1.12,"")}{fl(286,.72,"b")}{fl(420,.76,"b")}</g><g fill="#ffb347">{chis}</g>
+<path fill="#ff5a1f" d="M622 520C640 498 664 510 684 500C712 490 734 508 760 498C790 490 816 508 872 520Z"/><path fill="#ffc04a" d="M660 520C676 508 690 514 706 508C730 502 750 516 776 508C796 504 810 514 826 520Z"/>
+<path stroke="#120504" stroke-width="9" stroke-linecap="round" fill="none" d="M604 456H892M628 456V524M868 456V524"/><path stroke="#120504" stroke-width="4" d="M604 446H892"/>{carne}
+<path fill="#fff" opacity=".07" d="M640 92H760L560 560H440ZM800 92H836L636 560H600Z"/></g>
+<path fill="#7d3f0d" d="M0 20H960V92H0Z"/><path fill="#d4842b" d="M0 20H960V34H0Z"/><g fill="#f0b45c"><g transform="translate(400 62) scale(.86)">{pez}</g><g transform="translate(560 62) scale(-.86 .86)">{pez}</g></g><path d="M40 62H300M660 62H920" stroke="#f0b45c" stroke-width="4" stroke-linecap="round" stroke-dasharray="26 14"/>
+<path fill="#c97622" d="M0 560H960V592H0Z"/><path fill="#8a4710" d="M0 592H960V620H0Z"/></svg>"""
 
-# ---------- Ku: treinta anillos de un tronco
 def anillos():
     R = random.Random(30); ph=[R.uniform(0,6.28) for _ in range(5)]
     s=['<svg class="tronco" viewBox="-500 -500 1000 1000" role="img" aria-label="Corte de un tronco con treinta anillos">']
@@ -129,7 +139,7 @@ def casa():
     orden=["gruesa","terminacion","tradicional","seco","instalaciones","hierro","techo"]
     return '<svg class="casa" viewBox="95 5 720 780" aria-hidden="true">'+"".join(f'<g data-r="{k}">{g[k]}</g>' for k in orden)+"</svg>"
 
-SVG={"piscis":piscis,"anillos":anillos,"casa":casa,"seca":lambda:mosca("seca"),"ninfa":lambda:mosca("ninfa"),"streamer":lambda:mosca("streamer")}
+SVG={"parrilla":parrilla,"anillos":anillos,"casa":casa,"seca":lambda:mosca("seca"),"ninfa":lambda:mosca("ninfa"),"streamer":lambda:mosca("streamer")}
 CAJA={"adams":("seca",dict(cuerpo=["#7f858a","#9aa0a4","#5f656a"],ala=["#d8d5cc","#8d8a84","#4d4a46"],collar=["#8a4a22","#55595c","#b9b6ae"])),
 "caddis":("seca",dict(cuerpo=["#6d7a3c","#8a964f","#4f5a2a"],ala=["#cdb792","#a88f68","#8a734f"],collar=["#b39a73","#8f7750","#d1bd98"])),
 "stimulator":("seca",dict(cuerpo=["#e08a24","#f0a53c","#c06c12"],ala=["#e6cf9d","#c9ab71","#a88a52"],collar=["#8a3f16","#b55a22","#5f2a0e"])),
@@ -140,9 +150,16 @@ CAJA={"adams":("seca",dict(cuerpo=["#7f858a","#9aa0a4","#5f656a"],ala=["#d8d5cc"
 "zonker":("streamer",dict(cuerpo=["#b9c3c8","#dfe6e9","#8e9aa0"],ala=["#8f7a5a","#b7a27e","#d9cbb0","#6d5a3e"],barba=["#c2472a","#a13417"])),
 "matuka":("streamer",dict(cuerpo=["#a08a2c","#bfa63c","#7c6a1c"],ala=["#4f5a22","#6d7a30","#8a8f3e","#39421a"],barba=["#8a4a22","#5f2f14"]))}
 for _k,(_t,_p) in CAJA.items(): SVG[_k]=lambda t=_t,p=_p: mosca(t,p,.35)
+# Destino del QR de cada carta. Cuando el local tenga su carta online, cambiar acá la dirección y volver a construir.
+QR={"dublin-south-pub":"https://maps.app.goo.gl/C7Lu5UdDLFpK7p936","ku-de-los-andes":"https://maps.app.goo.gl/n3RRNDYQ2mWcVqhJ9","parrilla-piscis":"https://maps.app.goo.gl/Q7Nyx86nf5bHASFA8"}
+def qr(url):
+    m=[list(x) for x in segno.make(url,error="m").matrix]; n=len(m)+8
+    d="".join(f"M{x+4} {y+4}h1v1h-1z" for y,l in enumerate(m) for x,v in enumerate(l) if v)
+    return f'<svg viewBox="0 0 {n} {n}" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M0 0h{n}v{n}H0z"/><path fill="#111" d="{d}"/></svg>'
 for src in sorted(AQUI.glob("*.html")):
     t=src.read_text()
     t=re.sub(r"\{\{svg:(\w+)\}\}",lambda m:SVG[m[1]](),t)
     t=re.sub(r"\{\{fuentes:([^}]+)\}\}",lambda m:fuente(m[1]),t)
+    if src.stem in QR: t=t.replace("{{qr}}",qr(QR[src.stem])).replace("{{url}}",QR[src.stem])
     assert "{{" not in t, src
     d=AQUI.parent/src.stem; d.mkdir(exist_ok=True); (d/"index.html").write_text(t); print(src.stem, len(t)//1024,"KB")
